@@ -1,0 +1,93 @@
+###########################################################
+# KAPPA ARCHITECTURE - FRAUD DETECTION SYSTEM CONFIG
+###########################################################
+
+# Kafka Configuration
+kafka:
+  bootstrap_servers: "kafka:9092"
+  topics:
+    transactions_input: "transactions_raw"
+    fraud_alerts: "fraud_alerts"
+    processed_transactions: "transactions_processed"
+    high_risk_transactions: "high_risk_transactions"
+  consumer_group: "fraud_detection_group"
+  batch_size: 1000
+  poll_timeout_ms: 1000
+
+# Spark Streaming Configuration
+spark:
+  app_name: "Kappa-Fraud-Detection"
+  master: "local[*]"  # Change to spark://master:7077 for cluster
+  checkpoint_location: "/tmp/spark_checkpoints"
+  micro_batch_interval_seconds: 5
+  watermark_delay_seconds: 10
+  parallelism: 4
+
+# ML Model Configuration
+models:
+  isolation_forest:
+    n_estimators: 100
+    contamination: 0.05
+    random_state: 42
+  
+  random_forest:
+    n_estimators: 100
+    max_depth: 15
+    random_state: 42
+  
+  logistic_regression:
+    max_iter: 1000
+    random_state: 42
+    threshold: 0.5
+
+# Fraud Detection Rules (Thresholds)
+fraud_rules:
+  amount_anomaly_threshold: 5000  # USD
+  failed_otp_attempts: 3
+  otp_attempt_window_seconds: 300
+  high_frequency_withdrawal_count: 5
+  high_frequency_window_seconds: 600
+  velocity_check_transactions: 10
+  velocity_check_window_seconds: 3600
+  
+# Blacklists and Whitelists
+security:
+  ip_blacklist_enabled: true
+  device_blacklist_enabled: true
+  location_risk_check: true
+  geovelocity_check: true  # Check if location change is physically possible
+
+# Storage Configuration
+storage:
+  cassandra:
+    contact_points: ["cassandra"]
+    port: 9042
+    keyspace: "fraud_detection"
+    table_alerts: "fraud_alerts"
+    table_transactions: "transactions"
+    replication_factor: 3
+  
+  elasticsearch:
+    host: "elasticsearch"
+    port: 9200
+    index_alerts: "fraud-alerts"
+    index_transactions: "transactions"
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+  workers: 4
+
+# Dashboard Configuration
+dashboard:
+  host: "0.0.0.0"
+  port: 8501
+  refresh_interval_seconds: 5
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_file: "/logs/fraud_detection.log"
